@@ -1,0 +1,26 @@
+name: Daily News Push
+
+on:
+  schedule:
+    - cron: '0 1 * * *'  # 每天 UTC 时间 1:00 运行（对应北京时间 9:00）
+  workflow_dispatch:      # 允许手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: pip install requests
+
+    - name: Run news script
+      env:
+        PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}  # 从 GitHub Secrets 读取 Token
+      run: python daily_news.py
